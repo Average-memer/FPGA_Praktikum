@@ -1,0 +1,21 @@
+--stimulus_process: process(clk)
+--    variable data_byte : std_logic_vector(7 downto 0) := x"B9";
+--    constant bit_count : integer := 0;
+--begin
+----first reset the circuit
+--    reset <= '1';
+--	 wait for 10ns;
+--	 reset <= '0'; 
+--	 --then send data
+--    if rising_edge(clk) then
+--		if bit_count < 8 then
+--			serial_data_out <= data_byte(7);
+--			data_byte := data_byte(6 downto 0) & '0';
+--			--shift_left(data_byte, 1);geht nicht, weil data_byte kein numeric ist.
+--			data_byte := data_byte(6 downto 0) & '0';
+--			bit_count:= bit_count + 1;
+--		else
+--			serial_data_out<= '0';
+--		end if;
+--	end if;
+--end process;

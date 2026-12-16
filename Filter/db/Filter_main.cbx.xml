@@ -1,0 +1,25 @@
+<?xml version="1.0" ?>
+<LOG_ROOT>
+	<PROJECT NAME="Filter_main">
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Hochpass:inst1|lpm_constant0:inst33|lpm_constant:LPM_CONSTANT_component" CBX_FILE_NAME="lpm_constant_9k6.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Hochpass:inst1|lpm_constant3:inst3|lpm_constant:LPM_CONSTANT_component" CBX_FILE_NAME="lpm_constant_bk6.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Tiefpass:inst2|lpm_add_sub0:inst34|lpm_add_sub:LPM_ADD_SUB_component" CBX_FILE_NAME="add_sub_bqh.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Tiefpass:inst2|lpm_constant1:inst15|lpm_constant:LPM_CONSTANT_component" CBX_FILE_NAME="lpm_constant_bk6.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Tiefpass:inst2|lpm_constant2:inst14|lpm_constant:LPM_CONSTANT_component" CBX_FILE_NAME="lpm_constant_ak6.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Hochpass:inst1|constant_zero:inst8|lpm_constant:LPM_CONSTANT_component" CBX_FILE_NAME="lpm_constant_7k6.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Hochpass:inst1|lpm_divide1:inst10|lpm_divide:LPM_DIVIDE_component" CBX_FILE_NAME="lpm_divide_trp.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Hochpass:inst1|lpm_divide1:inst9|lpm_divide:LPM_DIVIDE_component" CBX_FILE_NAME="lpm_divide_trp.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Tiefpass:inst2|lpm_add_sub0:inst242|lpm_add_sub:LPM_ADD_SUB_component" CBX_FILE_NAME="add_sub_bqh.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Tiefpass:inst2|lpm_divide1:inst11|lpm_divide:LPM_DIVIDE_component" CBX_FILE_NAME="lpm_divide_trp.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Hochpass:inst1|lpm_add_sub0:inst242|lpm_add_sub:LPM_ADD_SUB_component" CBX_FILE_NAME="add_sub_bqh.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Hochpass:inst1|lpm_divide1:inst11|lpm_divide:LPM_DIVIDE_component" CBX_FILE_NAME="lpm_divide_trp.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Hochpass:inst1|subtrahierer:inst6|lpm_add_sub:LPM_ADD_SUB_component" CBX_FILE_NAME="add_sub_9kh.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Tiefpass:inst2|lpm_constant1:inst13|lpm_constant:LPM_CONSTANT_component" CBX_FILE_NAME="lpm_constant_bk6.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Tiefpass:inst2|lpm_divide1:inst12|lpm_divide:LPM_DIVIDE_component" CBX_FILE_NAME="lpm_divide_trp.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Hochpass:inst1|lpm_add_sub0:inst243|lpm_add_sub:LPM_ADD_SUB_component" CBX_FILE_NAME="add_sub_bqh.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Hochpass:inst1|lpm_constant2:inst12|lpm_constant:LPM_CONSTANT_component" CBX_FILE_NAME="lpm_constant_ak6.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Hochpass:inst1|lpm_constant3:inst2|lpm_constant:LPM_CONSTANT_component" CBX_FILE_NAME="lpm_constant_bk6.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Tiefpass:inst2|lpm_constant0:inst33|lpm_constant:LPM_CONSTANT_component" CBX_FILE_NAME="lpm_constant_9k6.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|All_filter|Tiefpass:inst2|lpm_divide1:inst9|lpm_divide:LPM_DIVIDE_component" CBX_FILE_NAME="lpm_divide_trp.tdf"/>
+	</PROJECT>
+</LOG_ROOT>

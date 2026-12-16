@@ -1,0 +1,7 @@
+entity tb_faltungscodierer is
+
+end entity tb_faltungscodierer;
+
+architecture simulation of tb_faltungscodierer is
+	
+end architecture simulation;

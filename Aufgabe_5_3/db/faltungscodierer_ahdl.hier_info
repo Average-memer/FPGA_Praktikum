@@ -1,0 +1,12 @@
+|faltungscodierer_ahdl
+clk => register[1].CLK
+clk => register[0].CLK
+reset => _.IN0
+reset => _.IN0
+x_in => register[1].IN0
+x_in => y_0.IN1
+x_in => y_1.IN1
+y[0] <= y_1.DB_MAX_OUTPUT_PORT_TYPE
+y[1] <= y_0.DB_MAX_OUTPUT_PORT_TYPE
+
+

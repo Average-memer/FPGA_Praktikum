@@ -1,0 +1,28 @@
+CONSTANT generator_0 = B"101";
+CONSTANT generator_1 = B"111";
+
+subdesign faltungscodierer_ahdl (
+	clk, reset, x_in : INPUT;
+	y[1..0]		  : OUTPUT;
+)
+VARIABLE
+register[1..0] 			: DFF; -- erzeuge 2 D-Flipflops die den Zustand des Codierers halten
+	state[2..0] 			: NODE; --der Zustandsvektor, nur zum rechnen
+	temp_produkt_0[2..0] : NODE;
+	temp_produkt_1[2..0] : NODE; --diese zwei Nodes halten das Ergebnis vor dem XOR
+	y_0 						: NODE; 
+	y_1 						: NODE; --Platzhalter für bessere Lesbarkeit
+BEGIN
+	register[].clk = clk; --verbinde das Clock-Signal mit den Clock-pins aller DFFs
+	
+	register[1].d = x_in & !reset; --eingangsbit auf eingang DFF 1, ist reset = 1 wird das UND 0 zurückgeben und das Schieberegister zurücksetzen
+	register[0].d = register[1].q & !reset; --eingangsbit DFF2 auf Ausgang DFF 1
+	
+	state[] = (x_in , register[1].q , register[0].q); --verknüpfe Signale zu einem Vektor/Bus
+	temp_produkt_0[] = state & generator_0; 
+	temp_produkt_1[] = state & generator_1; --berechne oberen und unteren "bitstream"
+	
+	y_0 = temp_produkt_0[0] $ temp_produkt_0[1] $ temp_produkt_0[2];
+	y_1 = temp_produkt_1[0] $ temp_produkt_1[1] $ temp_produkt_1[2]; --addiere vektoren elementweise
+	y[] = (y_0, y_1); --gebe signal zurück
+END;

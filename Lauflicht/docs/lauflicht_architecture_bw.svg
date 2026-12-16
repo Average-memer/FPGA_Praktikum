@@ -1,0 +1,226 @@
+<svg viewBox="0 0 1160 660" width="1160" height="660" style="background:#ffffff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#000000" />
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="580" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">Lauflicht — FPGA Architecture &amp; Real-World I/O (Cyclone IV E / DE2-115)</text>
+
+  <!-- Column Headers -->
+  <text x="115" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#444444" letter-spacing="0.06em">INPUTS</text>
+  <text x="1045" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#444444" letter-spacing="0.06em">OUTPUTS</text>
+
+  <!-- Top-Level Entity Boundary -->
+  <rect x="248" y="38" width="664" height="602" rx="8" fill="#ffffff" stroke="#000000" stroke-width="1.8" stroke-dasharray="8 4" />
+  <rect x="262" y="48" width="268" height="24" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+  <text x="272" y="64" font-size="12" font-weight="700" fill="#000000">Lauflicht (Top Entity · N = 27)</text>
+
+  <!-- ================= WIRES ================= -->
+
+  <!-- clk (50 MHz) - thin solid -->
+  <path d="M 206 94 L 832 94" fill="none" stroke="#000000" stroke-width="1.4" />
+  <path d="M 308 94 L 308 136" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)" />
+  <circle cx="308" cy="94" r="2.8" fill="#000000" />
+  <path d="M 442 94 L 442 226" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)" />
+  <circle cx="442" cy="94" r="2.8" fill="#000000" />
+  <path d="M 480 94 L 480 398" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)" />
+  <circle cx="480" cy="94" r="2.8" fill="#000000" />
+  <path d="M 604 94 L 604 162" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)" />
+  <circle cx="604" cy="94" r="2.8" fill="#000000" />
+  <path d="M 832 94 L 832 372" fill="none" stroke="#000000" stroke-width="1.4" />
+  <path d="M 832 178 L 818 178" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)" />
+  <path d="M 832 242 L 818 242" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)" />
+  <path d="M 832 308 L 818 308" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)" />
+  <path d="M 832 372 L 818 372" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)" />
+  <circle cx="832" cy="178" r="2.5" fill="#000000" />
+  <circle cx="832" cy="242" r="2.5" fill="#000000" />
+  <circle cx="832" cy="308" r="2.5" fill="#000000" />
+  <text x="262" y="88" font-size="11" font-family="monospace" fill="#000000">clk</text>
+
+  <!-- rst_button_in -> Reset Sync -> rst rail (dashed) -->
+  <path d="M 206 168 L 268 168" fill="none" stroke="#000000" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrow)" />
+  <path d="M 380 140 L 380 116 L 858 116" fill="none" stroke="#000000" stroke-width="1.4" stroke-dasharray="5 3" />
+  <path d="M 420 116 L 420 226" fill="none" stroke="#000000" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrow)" />
+  <circle cx="420" cy="116" r="2.6" fill="#000000" />
+  <path d="M 502 116 L 502 398" fill="none" stroke="#000000" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrow)" />
+  <circle cx="502" cy="116" r="2.6" fill="#000000" />
+  <path d="M 636 116 L 636 162" fill="none" stroke="#000000" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrow)" />
+  <circle cx="636" cy="116" r="2.6" fill="#000000" />
+  <path d="M 858 116 L 858 390" fill="none" stroke="#000000" stroke-width="1.4" stroke-dasharray="5 3" />
+  <path d="M 858 196 L 818 196" fill="none" stroke="#000000" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrow)" />
+  <path d="M 858 260 L 818 260" fill="none" stroke="#000000" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrow)" />
+  <path d="M 858 326 L 818 326" fill="none" stroke="#000000" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrow)" />
+  <path d="M 858 390 L 818 390" fill="none" stroke="#000000" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrow)" />
+  <circle cx="858" cy="196" r="2.4" fill="#000000" />
+  <circle cx="858" cy="260" r="2.4" fill="#000000" />
+  <circle cx="858" cy="326" r="2.4" fill="#000000" />
+  <text x="530" y="110" font-size="11" font-family="monospace" fill="#000000">rst (active-high)</text>
+
+  <!-- Control buttons -> clock_divider & pattern_gen -->
+  <path d="M 206 254 L 268 254" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)" />
+  <path d="M 206 332 L 268 332" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)" />
+  <path d="M 206 430 L 268 430" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)" />
+
+  <!-- pattern_buttons_in[17:0] -> pattern_gen (thick bus) -->
+  <path d="M 206 520 L 268 520" fill="none" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)" />
+  <line x1="226" y1="526" x2="236" y2="514" stroke="#000000" stroke-width="1.4" />
+  <text x="231" y="509" text-anchor="middle" font-size="11" font-family="monospace" fill="#000000">18</text>
+
+  <!-- divided_clk (clock_divider -> pattern_gen) -->
+  <path d="M 366 358 L 366 398" fill="none" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)" />
+  <text x="374" y="383" font-size="11" font-family="monospace" fill="#000000">divided_clk</text>
+
+  <!-- counter_wire[13:0] (pattern_gen -> double_dabble) -->
+  <path d="M 520 442 L 548 442 L 548 378 L 564 378" fill="none" stroke="#000000" stroke-width="2.4" marker-end="url(#arrow)" />
+  <line x1="542" y1="414" x2="554" y2="404" stroke="#000000" stroke-width="1.4" />
+  <text x="530" y="460" font-size="11" font-family="monospace" fill="#000000">counter_wire [13:0]</text>
+
+  <!-- LEDS_out[25:0] -->
+  <path d="M 520 534 L 946 534" fill="none" stroke="#000000" stroke-width="2.8" marker-end="url(#arrow)" />
+  <line x1="726" y1="541" x2="738" y2="527" stroke="#000000" stroke-width="1.5" />
+  <text x="732" y="520" text-anchor="middle" font-size="11" font-family="monospace" fill="#000000">LEDS_out [25:0]</text>
+
+  <!-- BCD[3:0] x 4 -->
+  <path d="M 674 186 L 716 186" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="696" y="179" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#000000">4</text>
+  <path d="M 674 250 L 716 250" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="696" y="243" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#000000">4</text>
+  <path d="M 674 316 L 716 316" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="696" y="309" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#000000">4</text>
+  <path d="M 674 380 L 716 380" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="696" y="373" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#000000">4</text>
+
+  <!-- seven_segments_out[27:0] -->
+  <path d="M 812 186 L 946 186" fill="none" stroke="#000000" stroke-width="2.2" marker-end="url(#arrow)" />
+  <text x="888" y="179" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#000000">[27:21]</text>
+  <path d="M 812 250 L 946 250" fill="none" stroke="#000000" stroke-width="2.2" marker-end="url(#arrow)" />
+  <text x="888" y="243" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#000000">[20:14]</text>
+  <path d="M 812 316 L 946 316" fill="none" stroke="#000000" stroke-width="2.2" marker-end="url(#arrow)" />
+  <text x="888" y="309" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#000000">[13:7]</text>
+  <path d="M 812 380 L 946 380" fill="none" stroke="#000000" stroke-width="2.2" marker-end="url(#arrow)" />
+  <text x="888" y="373" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#000000">[6:0]</text>
+
+  <!-- ================= INPUT BOXES ================= -->
+  <rect x="20" y="64" width="186" height="58" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+  <text x="32" y="84" font-size="12" font-weight="700" fill="#000000">50 MHz Clock</text>
+  <text x="32" y="100" font-size="11" font-family="monospace" fill="#000000">clk · PIN_Y2</text>
+  <text x="32" y="114" font-size="10.5" fill="#444444">3.3-V LVTTL</text>
+
+  <rect x="20" y="138" width="186" height="58" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+  <text x="32" y="158" font-size="12" font-weight="700" fill="#000000">Reset Key</text>
+  <text x="32" y="174" font-size="11" font-family="monospace" fill="#000000">rst_button_in</text>
+  <text x="32" y="188" font-size="10.5" fill="#444444">PIN_N21 · active-low</text>
+
+  <rect x="20" y="220" width="186" height="64" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+  <text x="32" y="240" font-size="12" font-weight="700" fill="#000000">Start/Stop &amp; Mod Key</text>
+  <text x="32" y="257" font-size="11" font-family="monospace" fill="#000000">start_stop_button_in</text>
+  <text x="32" y="273" font-size="10.5" fill="#444444">PIN_R24 · active-low</text>
+
+  <rect x="20" y="300" width="186" height="64" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+  <text x="32" y="320" font-size="12" font-weight="700" fill="#000000">Speed Control Key</text>
+  <text x="32" y="337" font-size="11" font-family="monospace" fill="#000000">slower_button_in</text>
+  <text x="32" y="353" font-size="10.5" fill="#444444">PIN_M23 · active-low</text>
+
+  <rect x="20" y="396" width="186" height="64" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+  <text x="32" y="416" font-size="12" font-weight="700" fill="#000000">Load Pattern Key</text>
+  <text x="32" y="433" font-size="11" font-family="monospace" fill="#000000">load_pattern_button_in</text>
+  <text x="32" y="449" font-size="10.5" fill="#444444">PIN_M21 · active-low</text>
+
+  <rect x="20" y="484" width="186" height="72" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+  <text x="32" y="505" font-size="12" font-weight="700" fill="#000000">18× Pattern Inputs</text>
+  <text x="32" y="522" font-size="11" font-family="monospace" fill="#000000">pattern_buttons_in[17:0]</text>
+  <text x="32" y="540" font-size="10.5" fill="#444444">PIN_AB28 .. PIN_Y23</text>
+
+  <!-- ================= INTERNAL BLOCKS ================= -->
+
+  <!-- Reset Sync -->
+  <rect x="274" y="140" width="136" height="58" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+  <text x="284" y="160" font-size="12" font-weight="700" fill="#000000">Reset Sync &amp; Inv</text>
+  <text x="284" y="176" font-size="11" font-family="monospace" fill="#444444">process(clk)</text>
+  <text x="284" y="190" font-size="10.5" fill="#000000">'0' → rst = '1'</text>
+
+  <!-- clock_divider -->
+  <rect x="274" y="232" width="186" height="126" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="286" y="254" font-size="12.5" font-weight="700" fill="#000000">clock_divider</text>
+  <text x="286" y="270" font-size="11" font-family="monospace" fill="#444444">N = 27 (28-bit counter)</text>
+  <line x1="286" y1="278" x2="448" y2="278" stroke="#cccccc" stroke-width="1" />
+  <text x="286" y="295" font-size="11" fill="#000000">• One-hot divisor</text>
+  <text x="286" y="312" font-size="11" fill="#000000">• Run/pause toggle</text>
+  <text x="286" y="329" font-size="11" fill="#000000">• Slower / faster shift</text>
+  <text x="286" y="346" font-size="11" font-family="monospace" fill="#000000">clk_out → divided_clk</text>
+
+  <!-- pattern_gen -->
+  <rect x="274" y="404" width="246" height="170" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="286" y="426" font-size="12.5" font-weight="700" fill="#000000">pattern_generator : pattern_gen</text>
+  <text x="286" y="442" font-size="11" font-family="monospace" fill="#444444">N_LED = 25 (26 LEDs)</text>
+  <line x1="286" y1="450" x2="508" y2="450" stroke="#cccccc" stroke-width="1" />
+  <text x="286" y="468" font-size="11" fill="#000000">• 26-bit shift_register</text>
+  <text x="286" y="485" font-size="11" fill="#000000">• Load "00000000" &amp; buttons[17:0]</text>
+  <text x="286" y="502" font-size="11" fill="#000000">• Shifts on shift_clk = '1'</text>
+  <text x="286" y="519" font-size="11" fill="#000000">• Edge bounce flips direction</text>
+  <text x="286" y="536" font-size="11" fill="#000000">• Counts bounces (14-bit)</text>
+  <text x="286" y="558" font-size="11" font-family="monospace" fill="#000000">leds[25:0] · bounce_count_out</text>
+
+  <!-- double_dabble -->
+  <rect x="570" y="168" width="104" height="232" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="622" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">double_dabble</text>
+  <text x="622" y="206" text-anchor="middle" font-size="11" font-family="monospace" fill="#444444">Bin → BCD</text>
+  <line x1="580" y1="216" x2="664" y2="216" stroke="#cccccc" stroke-width="1" />
+  <text x="622" y="240" text-anchor="middle" font-size="11" fill="#000000">14-cycle</text>
+  <text x="622" y="257" text-anchor="middle" font-size="11" fill="#000000">Shift +3</text>
+  <text x="622" y="274" text-anchor="middle" font-size="11" fill="#000000">30-bit reg</text>
+  <text x="622" y="291" text-anchor="middle" font-size="11" fill="#000000">Buffered</text>
+  <text x="622" y="330" text-anchor="middle" font-size="11" font-family="monospace" fill="#444444">0..9999</text>
+  <text x="622" y="348" text-anchor="middle" font-size="11" font-family="monospace" fill="#444444">4 × 4-bit</text>
+
+  <!-- 4x segment_display_driver -->
+  <rect x="722" y="164" width="90" height="44" rx="5" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+  <text x="767" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">7-Seg Drv</text>
+  <text x="767" y="198" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#444444">thousands</text>
+
+  <rect x="722" y="228" width="90" height="44" rx="5" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+  <text x="767" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">7-Seg Drv</text>
+  <text x="767" y="262" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#444444">hundreds</text>
+
+  <rect x="722" y="294" width="90" height="44" rx="5" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+  <text x="767" y="312" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">7-Seg Drv</text>
+  <text x="767" y="328" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#444444">tens</text>
+
+  <rect x="722" y="358" width="90" height="44" rx="5" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+  <text x="767" y="376" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">7-Seg Drv</text>
+  <text x="767" y="392" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#444444">ones</text>
+
+  <!-- ================= OUTPUT BOXES ================= -->
+  <rect x="952" y="156" width="188" height="252" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="964" y="178" font-size="12" font-weight="700" fill="#000000">4× 7-Segment Displays</text>
+  <text x="964" y="195" font-size="11" font-family="monospace" fill="#000000">seven_segments_out[27:0]</text>
+  <line x1="964" y1="204" x2="1128" y2="204" stroke="#cccccc" stroke-width="1" />
+  <text x="964" y="226" font-size="11" font-family="monospace" fill="#000000">[27:21] Thousands</text>
+  <text x="964" y="241" font-size="10" font-family="monospace" fill="#444444">PIN_V21..PIN_Y19</text>
+  <text x="964" y="266" font-size="11" font-family="monospace" fill="#000000">[20:14] Hundreds</text>
+  <text x="964" y="281" font-size="10" font-family="monospace" fill="#444444">PIN_AA25..PIN_W28</text>
+  <text x="964" y="306" font-size="11" font-family="monospace" fill="#000000">[13:7]  Tens</text>
+  <text x="964" y="321" font-size="10" font-family="monospace" fill="#444444">PIN_M24..PIN_U24</text>
+  <text x="964" y="346" font-size="11" font-family="monospace" fill="#000000">[6:0]   Ones</text>
+  <text x="964" y="361" font-size="10" font-family="monospace" fill="#444444">PIN_G18..PIN_H22</text>
+  <text x="964" y="392" font-size="10.5" fill="#444444">Active-low bounce count</text>
+
+  <rect x="952" y="486" width="188" height="96" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="964" y="510" font-size="12" font-weight="700" fill="#000000">26× Board LEDs</text>
+  <text x="964" y="528" font-size="11" font-family="monospace" fill="#000000">LEDS_out[25:0]</text>
+  <text x="964" y="546" font-size="10.5" font-family="monospace" fill="#444444">PIN_H15 .. PIN_E21</text>
+  <text x="964" y="566" font-size="10.5" fill="#444444">Running light display</text>
+
+  <!-- Simple B&W Legend -->
+  <g transform="translate(274, 598)">
+    <line x1="0" y1="10" x2="26" y2="10" stroke="#000000" stroke-width="1.4" />
+    <text x="34" y="14" font-size="11" fill="#444444">1-bit clock / control</text>
+    <line x1="168" y1="10" x2="194" y2="10" stroke="#000000" stroke-width="1.4" stroke-dasharray="5 3" />
+    <text x="202" y="14" font-size="11" fill="#444444">Reset (rst)</text>
+    <line x1="296" y1="10" x2="322" y2="10" stroke="#000000" stroke-width="2.6" />
+    <line x1="305" y1="15" x2="313" y2="5" stroke="#000000" stroke-width="1.3" />
+    <text x="330" y="14" font-size="11" fill="#444444">Multi-bit bus</text>
+  </g>
+</svg>

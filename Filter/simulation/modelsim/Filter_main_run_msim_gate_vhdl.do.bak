@@ -1,0 +1,17 @@
+transcript on
+if {[file exists gate_work]} {
+	vdel -lib gate_work -all
+}
+vlib gate_work
+vmap work gate_work
+
+vcom -93 -work work {Filter_main_min_1200mv_0c_fast.vho}
+
+vcom -93 -work work {C:/Users/lions/FPGA_Praktikum/Filter/Tiefpass_tb.vhd}
+
+vsim -t 1ps +transport_int_delays +transport_path_delays -sdftyp /NA=Filter_main_min_1200mv_0c_vhd_fast.sdo -L altera -L cycloneive -L gate_work -L work -voptargs="+acc"  tiefpass_tb
+
+add wave *
+view structure
+view signals
+run -all

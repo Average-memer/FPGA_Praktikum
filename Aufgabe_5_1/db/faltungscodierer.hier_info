@@ -1,0 +1,20 @@
+|faltungscodierer
+y_1 <= <GND>
+y_0 <= <GND>
+y[0] <= inst4.DB_MAX_OUTPUT_PORT_TYPE
+y[1] <= XOR3:inst6.OUT
+x => XOR3:inst6.IN3
+x => inst.DATAIN
+x => inst4.IN0
+reset => inst7.IN0
+clk => inst1.CLK
+clk => inst.CLK
+
+
+|faltungscodierer|XOR3:inst6
+OUT <= 1.DB_MAX_OUTPUT_PORT_TYPE
+IN1 => 1.IN0
+IN2 => 3.IN0
+IN3 => 3.IN1
+
+

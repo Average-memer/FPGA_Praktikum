@@ -1,0 +1,12 @@
+|faltungscodierer_vhdl
+clk => State[0].CLK
+clk => State[1].CLK
+x => State.DATAA
+x => y_1.IN1
+x => y_0.IN1
+reset => State.OUTPUTSELECT
+reset => State.OUTPUTSELECT
+y[0] <= y_1.DB_MAX_OUTPUT_PORT_TYPE
+y[1] <= y_0.DB_MAX_OUTPUT_PORT_TYPE
+
+

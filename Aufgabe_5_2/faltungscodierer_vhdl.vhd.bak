@@ -1,0 +1,13 @@
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity faltungscodierer_vhdl is:
+	port (
+	clk: in std_logic; --Clock
+	x: in std_logic; --zu codierende Daten
+	reset: in std_logic; --reset aller Speicher und des Ausgangs
+	
+	y: out std_logic_vector(1 downto 0) := (others => '0'); --der Ausgangsvektor (y_0, y_1)
+	)
+
+end faltungscodierer_vhdl;

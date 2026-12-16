@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lauflicht — FPGA Architecture &amp; Real-World I/O</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-muted: #f1f5f9;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c-clock: #2563eb;
+      --c-pattern: #16a34a;
+      --c-control: #d97706;
+      --c-bcd: #7c3aed;
+      --c-reset: #dc2626;
+    }
+    body.bw-mode {
+      --bg: #ffffff;
+      --card: #ffffff;
+      --card-muted: #ffffff;
+      --border: #000000;
+      --fg: #000000;
+      --muted: #444444;
+      --primary: #000000;
+      --primary-fg: #ffffff;
+      --c-clock: #000000;
+      --c-pattern: #000000;
+      --c-control: #000000;
+      --c-bcd: #000000;
+      --c-reset: #000000;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .container { max-width: 1380px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .badge {
+      font-family: monospace;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--card-muted);
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+    .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card-muted);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.88; }
+    button.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 16px; }
+    .filter-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 4px; }
+    .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+    .canvas-wrap { overflow-x: auto; padding: 10px; }
+    svg { width: 100%; min-width: 960px; height: auto; display: block; }
+    svg text { user-select: none; }
+    .node-group, .wire-group { cursor: pointer; transition: opacity 0.16s ease; }
+    .node-group:hover .node-box { stroke-width: 2.4px; }
+    .dimmed { opacity: 0.16 !important; }
+    .selected-ring { stroke-width: 2.8px !important; }
+    body.bw-mode .wire-reset { stroke-dasharray: 5 3; }
+    .insp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .insp-head h2 { margin: 6px 0 0; font-size: 16px; }
+    .insp-meta { font-family: monospace; font-size: 12px; color: var(--muted); }
+    .insp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding-top: 12px; font-size: 12px; }
+    .insp-grid h3 { margin: 0 0 6px; font-size: 12px; font-weight: 700; }
+    .insp-grid p { margin: 0; color: var(--muted); }
+    .insp-grid ul { margin: 0; padding: 0; list-style: none; font-family: monospace; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="panel header">
+      <div>
+        <div class="title-row">
+          <h1>Lauflicht — FPGA Architecture &amp; Real-World I/O</h1>
+          <span class="badge">Cyclone IV E · EP4CE115F29C7 · DE2-115</span>
+        </div>
+        <p class="sub">Click any hardware I/O block, VHDL entity, or signal wire to inspect ports, generics, and Quartus pin mappings.</p>
+      </div>
+      <div class="btn-row">
+        <button id="bw-toggle-btn">Simple B&amp;W Mode</button>
+        <button id="download-svg-btn">Export SVG</button>
+        <button id="reset-view-btn" class="active">Show All</button>
+      </div>
+    </div>
+
+    <div class="panel filters">
+      <span class="filter-label">Highlight Path:</span>
+      <button data-filter="all" class="filter-btn active">All Signals</button>
+      <button data-filter="clock" class="filter-btn"><span class="dot" style="background:var(--c-clock)"></span>Clock &amp; Shift Enable</button>
+      <button data-filter="reset" class="filter-btn"><span class="dot" style="background:var(--c-reset)"></span>Reset Tree</button>
+      <button data-filter="control" class="filter-btn"><span class="dot" style="background:var(--c-control)"></span>Push Buttons</button>
+      <button data-filter="pattern" class="filter-btn"><span class="dot" style="background:var(--c-pattern)"></span>Pattern &amp; 26-bit LEDs</button>
+      <button data-filter="bcd" class="filter-btn"><span class="dot" style="background:var(--c-bcd)"></span>Bounce Count → 7-Seg</button>
+    </div>
+
+    <div class="panel canvas-wrap">
+      <svg id="arch-svg" viewBox="0 0 1280 710" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow-clock" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--c-clock)" />
+          </marker>
+          <marker id="arrow-pattern" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--c-pattern)" />
+          </marker>
+          <marker id="arrow-control" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--c-control)" />
+          </marker>
+          <marker id="arrow-bcd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--c-bcd)" />
+          </marker>
+          <marker id="arrow-reset" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--c-reset)" />
+          </marker>
+        </defs>
+
+        <text x="125" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)" letter-spacing="0.06em">REAL-WORLD INPUTS</text>
+        <text x="1152" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)" letter-spacing="0.06em">REAL-WORLD OUTPUTS</text>
+
+        <g class="node-group" data-id="lauflicht" data-domains="clock reset control pattern bcd">
+          <rect class="node-box" x="272" y="14" width="718" height="682" rx="14" fill="var(--bg)" stroke="var(--border)" stroke-width="1.8" stroke-dasharray="7 4" />
+          <rect x="286" y="24" width="354" height="26" rx="6" fill="var(--card-muted)" stroke="var(--border)" stroke-width="1" />
+          <text x="296" y="41" font-size="12" font-weight="700" fill="var(--fg)">TOP ENTITY: Lauflicht</text>
+          <text x="438" y="41" font-size="12" font-family="monospace" fill="var(--muted)">(Lauflicht.vhd · N := 27)</text>
+        </g>
+
+        <!-- Wires -->
+        <g class="wire-group" data-id="wire_clk" data-domains="clock">
+          <path d="M 232 70 L 890 70" fill="none" stroke="var(--c-clock)" stroke-width="2" />
+          <path d="M 334 70 L 334 118" fill="none" stroke="var(--c-clock)" stroke-width="1.6" marker-end="url(#arrow-clock)" />
+          <circle cx="334" cy="70" r="3" fill="var(--c-clock)" />
+          <path d="M 484 70 L 484 218" fill="none" stroke="var(--c-clock)" stroke-width="1.6" marker-end="url(#arrow-clock)" />
+          <circle cx="484" cy="70" r="3" fill="var(--c-clock)" />
+          <path d="M 522 70 L 522 418" fill="none" stroke="var(--c-clock)" stroke-width="1.6" marker-end="url(#arrow-clock)" />
+          <circle cx="522" cy="70" r="3" fill="var(--c-clock)" />
+          <path d="M 650 70 L 650 144" fill="none" stroke="var(--c-clock)" stroke-width="1.6" marker-end="url(#arrow-clock)" />
+          <circle cx="650" cy="70" r="3" fill="var(--c-clock)" />
+          <path d="M 890 70 L 890 368" fill="none" stroke="var(--c-clock)" stroke-width="1.6" />
+          <path d="M 890 162 L 878 162" fill="none" stroke="var(--c-clock)" stroke-width="1.6" marker-end="url(#arrow-clock)" />
+          <path d="M 890 230 L 878 230" fill="none" stroke="var(--c-clock)" stroke-width="1.6" marker-end="url(#arrow-clock)" />
+          <path d="M 890 298 L 878 298" fill="none" stroke="var(--c-clock)" stroke-width="1.6" marker-end="url(#arrow-clock)" />
+          <path d="M 890 368 L 878 368" fill="none" stroke="var(--c-clock)" stroke-width="1.6" marker-end="url(#arrow-clock)" />
+          <circle cx="890" cy="162" r="2.6" fill="var(--c-clock)" />
+          <circle cx="890" cy="230" r="2.6" fill="var(--c-clock)" />
+          <circle cx="890" cy="298" r="2.6" fill="var(--c-clock)" />
+          <text x="282" y="63" font-size="12" font-family="monospace" font-weight="600" fill="var(--c-clock)">clk (50 MHz)</text>
+        </g>
+
+        <g class="wire-group wire-reset" data-id="wire_rst" data-domains="reset control">
+          <path d="M 232 156 L 294 156" fill="none" stroke="var(--c-reset)" stroke-width="1.8" marker-end="url(#arrow-reset)" />
+          <text x="252" y="148" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-reset)">/rst</text>
+        </g>
+
+        <g class="wire-group wire-reset" data-id="wire_rst_internal" data-domains="reset">
+          <path d="M 416 122 L 416 96 L 916 96" fill="none" stroke="var(--c-reset)" stroke-width="1.8" />
+          <circle cx="416" cy="96" r="3" fill="var(--c-reset)" />
+          <path d="M 456 96 L 456 218" fill="none" stroke="var(--c-reset)" stroke-width="1.6" marker-end="url(#arrow-reset)" />
+          <circle cx="456" cy="96" r="2.8" fill="var(--c-reset)" />
+          <path d="M 544 96 L 544 418" fill="none" stroke="var(--c-reset)" stroke-width="1.6" marker-end="url(#arrow-reset)" />
+          <circle cx="544" cy="96" r="2.8" fill="var(--c-reset)" />
+          <path d="M 684 96 L 684 144" fill="none" stroke="var(--c-reset)" stroke-width="1.6" marker-end="url(#arrow-reset)" />
+          <circle cx="684" cy="96" r="2.8" fill="var(--c-reset)" />
+          <path d="M 916 96 L 916 386" fill="none" stroke="var(--c-reset)" stroke-width="1.6" />
+          <path d="M 916 182 L 878 182" fill="none" stroke="var(--c-reset)" stroke-width="1.6" marker-end="url(#arrow-reset)" />
+          <path d="M 916 250 L 878 250" fill="none" stroke="var(--c-reset)" stroke-width="1.6" marker-end="url(#arrow-reset)" />
+          <path d="M 916 318 L 878 318" fill="none" stroke="var(--c-reset)" stroke-width="1.6" marker-end="url(#arrow-reset)" />
+          <path d="M 916 386 L 878 386" fill="none" stroke="var(--c-reset)" stroke-width="1.6" marker-end="url(#arrow-reset)" />
+          <circle cx="916" cy="182" r="2.6" fill="var(--c-reset)" />
+          <circle cx="916" cy="250" r="2.6" fill="var(--c-reset)" />
+          <circle cx="916" cy="318" r="2.6" fill="var(--c-reset)" />
+          <text x="588" y="90" font-size="12" font-family="monospace" font-weight="600" fill="var(--c-reset)">rst (active-high)</text>
+        </g>
+
+        <g class="wire-group" data-id="wire_start_stop" data-domains="control">
+          <path d="M 232 254 L 294 254" fill="none" stroke="var(--c-control)" stroke-width="1.8" marker-end="url(#arrow-control)" />
+          <text x="252" y="246" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-control)">run</text>
+        </g>
+        <g class="wire-group" data-id="wire_slower" data-domains="control">
+          <path d="M 232 346 L 294 346" fill="none" stroke="var(--c-control)" stroke-width="1.8" marker-end="url(#arrow-control)" />
+          <text x="252" y="338" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-control)">spd</text>
+        </g>
+        <g class="wire-group" data-id="wire_load_btn" data-domains="control pattern">
+          <path d="M 232 452 L 294 452" fill="none" stroke="var(--c-control)" stroke-width="1.8" marker-end="url(#arrow-control)" />
+          <text x="252" y="444" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-control)">load</text>
+        </g>
+
+        <g class="wire-group" data-id="wire_pattern_in" data-domains="pattern">
+          <path d="M 232 552 L 294 552" fill="none" stroke="var(--c-pattern)" stroke-width="3" marker-end="url(#arrow-pattern)" />
+          <line x1="250" y1="559" x2="262" y2="545" stroke="var(--c-pattern)" stroke-width="1.6" />
+          <text x="256" y="538" text-anchor="middle" font-size="12" font-family="monospace" font-weight="600" fill="var(--c-pattern)">18</text>
+        </g>
+
+        <g class="wire-group" data-id="wire_divided_clk" data-domains="clock">
+          <path d="M 400 374 L 400 418" fill="none" stroke="var(--c-clock)" stroke-width="2.2" marker-end="url(#arrow-clock)" />
+          <text x="410" y="401" font-size="12" font-family="monospace" font-weight="600" fill="var(--c-clock)">divided_clk (1-clk pulse)</text>
+        </g>
+
+        <g class="wire-group" data-id="wire_counter" data-domains="bcd">
+          <path d="M 562 464 L 588 464 L 588 386 L 604 386" fill="none" stroke="var(--c-bcd)" stroke-width="2.8" marker-end="url(#arrow-bcd)" />
+          <line x1="581" y1="430" x2="595" y2="420" stroke="var(--c-bcd)" stroke-width="1.6" />
+          <text x="572" y="484" text-anchor="start" font-size="12" font-family="monospace" font-weight="600" fill="var(--c-bcd)">counter_wire [13:0]</text>
+        </g>
+
+        <g class="wire-group" data-id="wire_leds_out" data-domains="pattern">
+          <path d="M 562 564 L 1018 564" fill="none" stroke="var(--c-pattern)" stroke-width="3.4" marker-end="url(#arrow-pattern)" />
+          <line x1="774" y1="572" x2="788" y2="556" stroke="var(--c-pattern)" stroke-width="1.8" />
+          <text x="780" y="550" text-anchor="middle" font-size="12" font-family="monospace" font-weight="600" fill="var(--c-pattern)">LEDS_out [25:0] (26 bits)</text>
+        </g>
+
+        <g class="wire-group" data-id="wire_bcd_thousands" data-domains="bcd">
+          <path d="M 728 172 L 774 172" fill="none" stroke="var(--c-bcd)" stroke-width="2.2" marker-end="url(#arrow-bcd)" />
+          <text x="752" y="164" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-bcd)">4</text>
+        </g>
+        <g class="wire-group" data-id="wire_bcd_hundreds" data-domains="bcd">
+          <path d="M 728 240 L 774 240" fill="none" stroke="var(--c-bcd)" stroke-width="2.2" marker-end="url(#arrow-bcd)" />
+          <text x="752" y="232" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-bcd)">4</text>
+        </g>
+        <g class="wire-group" data-id="wire_bcd_tens" data-domains="bcd">
+          <path d="M 728 308 L 774 308" fill="none" stroke="var(--c-bcd)" stroke-width="2.2" marker-end="url(#arrow-bcd)" />
+          <text x="752" y="300" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-bcd)">4</text>
+        </g>
+        <g class="wire-group" data-id="wire_bcd_ones" data-domains="bcd">
+          <path d="M 728 376 L 774 376" fill="none" stroke="var(--c-bcd)" stroke-width="2.2" marker-end="url(#arrow-bcd)" />
+          <text x="752" y="368" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-bcd)">4</text>
+        </g>
+
+        <g class="wire-group" data-id="wire_seg_out" data-domains="bcd">
+          <path d="M 870 172 L 1018 172" fill="none" stroke="var(--c-bcd)" stroke-width="2.4" marker-end="url(#arrow-bcd)" />
+          <text x="954" y="164" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-bcd)">[27:21]</text>
+          <path d="M 870 240 L 1018 240" fill="none" stroke="var(--c-bcd)" stroke-width="2.4" marker-end="url(#arrow-bcd)" />
+          <text x="954" y="232" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-bcd)">[20:14]</text>
+          <path d="M 870 308 L 1018 308" fill="none" stroke="var(--c-bcd)" stroke-width="2.4" marker-end="url(#arrow-bcd)" />
+          <text x="954" y="300" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-bcd)">[13:7]</text>
+          <path d="M 870 376 L 1018 376" fill="none" stroke="var(--c-bcd)" stroke-width="2.4" marker-end="url(#arrow-bcd)" />
+          <text x="954" y="368" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-bcd)">[6:0]</text>
+        </g>
+
+        <!-- Input Nodes -->
+        <g class="node-group" data-id="io_clk" data-domains="clock">
+          <rect class="node-box" x="18" y="38" width="214" height="64" rx="10" fill="var(--card)" stroke="var(--c-clock)" stroke-width="1.6" />
+          <text x="32" y="60" font-size="12" font-weight="700" fill="var(--fg)">50 MHz Oscillator</text>
+          <text x="32" y="78" font-size="12" font-family="monospace" fill="var(--c-clock)">clk (in)</text>
+          <text x="32" y="94" font-size="12" font-family="monospace" fill="var(--muted)">PIN_Y2 · 3.3-V LVTTL</text>
+        </g>
+
+        <g class="node-group" data-id="io_rst" data-domains="reset control">
+          <rect class="node-box" x="18" y="122" width="214" height="68" rx="10" fill="var(--card)" stroke="var(--c-reset)" stroke-width="1.6" />
+          <text x="32" y="144" font-size="12" font-weight="700" fill="var(--fg)">Reset Key (Active-Low)</text>
+          <text x="32" y="162" font-size="12" font-family="monospace" fill="var(--c-reset)">rst_button_in</text>
+          <text x="32" y="179" font-size="12" font-family="monospace" fill="var(--muted)">PIN_N21</text>
+        </g>
+
+        <g class="node-group" data-id="io_start_stop" data-domains="control">
+          <rect class="node-box" x="18" y="210" width="214" height="76" rx="10" fill="var(--card)" stroke="var(--c-control)" stroke-width="1.6" />
+          <text x="32" y="232" font-size="12" font-weight="700" fill="var(--fg)">Start/Stop &amp; Mod Key</text>
+          <text x="32" y="250" font-size="12" font-family="monospace" fill="var(--c-control)">start_stop_button_in</text>
+          <text x="32" y="268" font-size="12" font-family="monospace" fill="var(--muted)">PIN_R24 · Active-Low</text>
+        </g>
+
+        <g class="node-group" data-id="io_slower" data-domains="control">
+          <rect class="node-box" x="18" y="306" width="214" height="76" rx="10" fill="var(--card)" stroke="var(--c-control)" stroke-width="1.6" />
+          <text x="32" y="328" font-size="12" font-weight="700" fill="var(--fg)">Speed Control Key</text>
+          <text x="32" y="346" font-size="12" font-family="monospace" fill="var(--c-control)">slower_button_in</text>
+          <text x="32" y="364" font-size="12" font-family="monospace" fill="var(--muted)">PIN_M23 · Active-Low</text>
+        </g>
+
+        <g class="node-group" data-id="io_load" data-domains="control pattern">
+          <rect class="node-box" x="18" y="408" width="214" height="76" rx="10" fill="var(--card)" stroke="var(--c-control)" stroke-width="1.6" />
+          <text x="32" y="430" font-size="12" font-weight="700" fill="var(--fg)">Load Pattern Key</text>
+          <text x="32" y="448" font-size="12" font-family="monospace" fill="var(--c-control)">load_pattern_button_in</text>
+          <text x="32" y="466" font-size="12" font-family="monospace" fill="var(--muted)">PIN_M21 · Active-Low</text>
+        </g>
+
+        <g class="node-group" data-id="io_pattern_switches" data-domains="pattern">
+          <rect class="node-box" x="18" y="508" width="214" height="90" rx="10" fill="var(--card)" stroke="var(--c-pattern)" stroke-width="1.6" />
+          <text x="32" y="530" font-size="12" font-weight="700" fill="var(--fg)">18× Pattern Inputs</text>
+          <text x="32" y="548" font-size="12" font-family="monospace" fill="var(--c-pattern)">pattern_buttons_in[17:0]</text>
+          <text x="32" y="566" font-size="12" font-family="monospace" fill="var(--muted)">PIN_AB28 .. PIN_Y23</text>
+          <text x="32" y="584" font-size="12" fill="var(--muted)">Loaded into LEDs [17:0]</text>
+        </g>
+
+        <!-- Internal Entities -->
+        <g class="node-group" data-id="rst_sync" data-domains="reset clock">
+          <rect class="node-box" x="302" y="122" width="146" height="72" rx="10" fill="var(--card)" stroke="var(--c-reset)" stroke-width="1.6" />
+          <text x="312" y="143" font-size="12" font-weight="700" fill="var(--fg)">Reset Sync &amp; Inv</text>
+          <text x="312" y="161" font-size="12" font-family="monospace" fill="var(--muted)">process(clk)</text>
+          <text x="312" y="179" font-size="12" fill="var(--c-reset)">'0' → rst='1'</text>
+        </g>
+
+        <g class="node-group" data-id="clock_divider" data-domains="clock reset control">
+          <rect class="node-box" x="302" y="224" width="204" height="150" rx="10" fill="var(--card)" stroke="var(--c-clock)" stroke-width="1.8" />
+          <text x="314" y="246" font-size="13" font-weight="700" fill="var(--fg)">clock_divider</text>
+          <text x="314" y="264" font-size="12" font-family="monospace" fill="var(--muted)">entity work.clock_divider</text>
+          <line x1="314" y1="274" x2="494" y2="274" stroke="var(--border)" stroke-width="1" />
+          <text x="314" y="292" font-size="12" fill="var(--fg)">• 28-bit counter (N=27)</text>
+          <text x="314" y="310" font-size="12" fill="var(--fg)">• One-hot divisor (bit 20 rst)</text>
+          <text x="314" y="328" font-size="12" fill="var(--fg)">• Hold run + press spd → 2× fast</text>
+          <text x="314" y="346" font-size="12" fill="var(--fg)">• Release run → toggle pause</text>
+          <text x="314" y="364" font-size="12" font-family="monospace" fill="var(--c-clock)">clk_out → divided_clk</text>
+        </g>
+
+        <g class="node-group" data-id="pattern_gen" data-domains="clock reset control pattern bcd">
+          <rect class="node-box" x="302" y="424" width="260" height="196" rx="10" fill="var(--card)" stroke="var(--c-pattern)" stroke-width="1.8" />
+          <text x="314" y="446" font-size="13" font-weight="700" fill="var(--fg)">pattern_generator</text>
+          <text x="314" y="464" font-size="12" font-family="monospace" fill="var(--muted)">entity work.pattern_gen (N_LED=25)</text>
+          <line x1="314" y1="474" x2="550" y2="474" stroke="var(--border)" stroke-width="1" />
+          <text x="314" y="492" font-size="12" fill="var(--fg)">• 26-bit shift_register (rst: bit 25='1')</text>
+          <text x="314" y="510" font-size="12" fill="var(--fg)">• Load "00000000" &amp; buttons[17:0]</text>
+          <text x="314" y="528" font-size="12" fill="var(--fg)">• Shifts on shift_clk = '1'</text>
+          <text x="314" y="546" font-size="12" fill="var(--fg)">• Flips going_right at bit 0 / bit 25</text>
+          <text x="314" y="564" font-size="12" fill="var(--fg)">• Increments 14-bit bounce_count</text>
+          <line x1="314" y1="576" x2="550" y2="576" stroke="var(--border)" stroke-width="1" />
+          <text x="314" y="594" font-size="12" font-family="monospace" fill="var(--c-pattern)">leds[25:0]</text>
+          <text x="410" y="594" font-size="12" font-family="monospace" fill="var(--c-bcd)">bounce_count[13:0]</text>
+        </g>
+
+        <g class="node-group" data-id="double_dabble" data-domains="clock reset bcd">
+          <rect class="node-box" x="612" y="150" width="116" height="252" rx="10" fill="var(--card)" stroke="var(--c-bcd)" stroke-width="1.8" />
+          <text x="670" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">double_dabble</text>
+          <text x="670" y="192" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted)">Bin → BCD</text>
+          <line x1="622" y1="204" x2="718" y2="204" stroke="var(--border)" stroke-width="1" />
+          <text x="670" y="226" text-anchor="middle" font-size="12" fill="var(--fg)">14-cycle</text>
+          <text x="670" y="244" text-anchor="middle" font-size="12" fill="var(--fg)">Shift +3</text>
+          <text x="670" y="262" text-anchor="middle" font-size="12" fill="var(--fg)">30-bit reg</text>
+          <text x="670" y="280" text-anchor="middle" font-size="12" fill="var(--fg)">Latched</text>
+          <text x="670" y="298" text-anchor="middle" font-size="12" fill="var(--fg)">Output</text>
+          <line x1="622" y1="312" x2="718" y2="312" stroke="var(--border)" stroke-width="1" />
+          <text x="670" y="334" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--c-bcd)">0..9999</text>
+          <text x="670" y="354" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted)">4 × 4-bit</text>
+          <text x="670" y="372" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted)">BCD out</text>
+        </g>
+
+        <g class="node-group" data-id="seg_thousands" data-domains="clock reset bcd">
+          <rect class="node-box" x="782" y="148" width="88" height="48" rx="8" fill="var(--card)" stroke="var(--c-bcd)" stroke-width="1.6" />
+          <text x="826" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">7-Seg Drv</text>
+          <text x="826" y="185" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted)">thousands</text>
+        </g>
+        <g class="node-group" data-id="seg_hundreds" data-domains="clock reset bcd">
+          <rect class="node-box" x="782" y="216" width="88" height="48" rx="8" fill="var(--card)" stroke="var(--c-bcd)" stroke-width="1.6" />
+          <text x="826" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">7-Seg Drv</text>
+          <text x="826" y="253" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted)">hundreds</text>
+        </g>
+        <g class="node-group" data-id="seg_tens" data-domains="clock reset bcd">
+          <rect class="node-box" x="782" y="284" width="88" height="48" rx="8" fill="var(--card)" stroke="var(--c-bcd)" stroke-width="1.6" />
+          <text x="826" y="304" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">7-Seg Drv</text>
+          <text x="826" y="321" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted)">tens</text>
+        </g>
+        <g class="node-group" data-id="seg_ones" data-domains="clock reset bcd">
+          <rect class="node-box" x="782" y="352" width="88" height="48" rx="8" fill="var(--card)" stroke="var(--c-bcd)" stroke-width="1.6" />
+          <text x="826" y="372" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">7-Seg Drv</text>
+          <text x="826" y="389" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted)">ones</text>
+        </g>
+
+        <!-- Output Nodes -->
+        <g class="node-group" data-id="io_seven_seg" data-domains="bcd">
+          <rect class="node-box" x="1026" y="138" width="236" height="278" rx="10" fill="var(--card)" stroke="var(--c-bcd)" stroke-width="1.8" />
+          <text x="1040" y="160" font-size="12" font-weight="700" fill="var(--fg)">4× 7-Segment Displays</text>
+          <text x="1040" y="178" font-size="12" font-family="monospace" fill="var(--c-bcd)">seven_segments_out[27:0]</text>
+          <line x1="1040" y1="188" x2="1248" y2="188" stroke="var(--border)" stroke-width="1" />
+          <text x="1040" y="210" font-size="12" font-family="monospace" fill="var(--fg)">[27:21] Thousands</text>
+          <text x="1040" y="226" font-size="12" font-family="monospace" fill="var(--muted)">PIN_V21..PIN_Y19</text>
+          <text x="1040" y="254" font-size="12" font-family="monospace" fill="var(--fg)">[20:14] Hundreds</text>
+          <text x="1040" y="270" font-size="12" font-family="monospace" fill="var(--muted)">PIN_AA25..PIN_W28</text>
+          <text x="1040" y="298" font-size="12" font-family="monospace" fill="var(--fg)">[13:7]  Tens</text>
+          <text x="1040" y="314" font-size="12" font-family="monospace" fill="var(--muted)">PIN_M24..PIN_U24</text>
+          <text x="1040" y="342" font-size="12" font-family="monospace" fill="var(--fg)">[6:0]   Ones</text>
+          <text x="1040" y="358" font-size="12" font-family="monospace" fill="var(--muted)">PIN_G18..PIN_H22</text>
+          <text x="1040" y="394" font-size="12" fill="var(--muted)">Active-low bounce counter</text>
+        </g>
+
+        <g class="node-group" data-id="io_leds" data-domains="pattern">
+          <rect class="node-box" x="1026" y="486" width="236" height="154" rx="10" fill="var(--card)" stroke="var(--c-pattern)" stroke-width="1.8" />
+          <text x="1040" y="510" font-size="12" font-weight="700" fill="var(--fg)">26× Board LEDs</text>
+          <text x="1040" y="528" font-size="12" font-family="monospace" fill="var(--c-pattern)">LEDS_out [25:0]</text>
+          <text x="1040" y="548" font-size="12" font-family="monospace" fill="var(--muted)">PIN_H15 .. PIN_E21</text>
+          <text x="1040" y="572" font-size="12" fill="var(--muted)">Running light ("Lauflicht")</text>
+          <g transform="translate(1040, 592)">
+            <rect x="0" y="0" width="208" height="28" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1" />
+            <circle cx="14" cy="14" r="4" fill="var(--c-pattern)" />
+            <circle cx="29" cy="14" r="4" fill="var(--c-pattern)" opacity="0.25" />
+            <circle cx="44" cy="14" r="4" fill="var(--c-pattern)" opacity="0.25" />
+            <circle cx="59" cy="14" r="4" fill="var(--c-pattern)" opacity="0.25" />
+            <circle cx="74" cy="14" r="4" fill="var(--c-pattern)" opacity="0.25" />
+            <circle cx="89" cy="14" r="4" fill="var(--c-pattern)" opacity="0.25" />
+            <circle cx="104" cy="14" r="4" fill="var(--c-pattern)" opacity="0.25" />
+            <circle cx="119" cy="14" r="4" fill="var(--c-pattern)" opacity="0.25" />
+            <circle cx="134" cy="14" r="4" fill="var(--c-pattern)" opacity="0.25" />
+            <circle cx="149" cy="14" r="4" fill="var(--c-pattern)" opacity="0.25" />
+            <circle cx="164" cy="14" r="4" fill="var(--c-pattern)" opacity="0.25" />
+            <circle cx="179" cy="14" r="4" fill="var(--c-pattern)" opacity="0.25" />
+            <circle cx="194" cy="14" r="4" fill="var(--c-pattern)" opacity="0.25" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="panel">
+      <div class="insp-head">
+        <div>
+          <span id="insp-badge" class="badge">TOP-LEVEL ENTITY</span>
+          <h2 id="insp-title">Lauflicht (Lauflicht.vhd)</h2>
+        </div>
+        <span id="insp-meta" class="insp-meta">Generic: N := 27 · Arch: impl · EP4CE115F29C7</span>
+      </div>
+      <div id="insp-body" class="insp-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const DETAILS = {
+      lauflicht: {
+        badge: "TOP-LEVEL ENTITY",
+        title: "Lauflicht (Lauflicht.vhd)",
+        meta: "Generic: N := 27 · Arch: impl · EP4CE115F29C7",
+        cols: [
+          { heading: "Role & Architecture", text: "Top-level VHDL wrapper targeting the Cyclone IV E (EP4CE115F29C7) on the DE2-115 board. Connects 6 physical input groups to 7 component instances plus a synchronous active-low reset inverter, driving 26 LEDs and four 7-segment displays." },
+          { heading: "Instantiated Components", list: ["• pattern_generator : entity work.pattern_gen", "• clock_divider : entity work.clock_divider", "• double_dabble : entity work.double_dabble", "• ones/tens/hundreds/thousands_led_driver : segment_display_driver"] },
+          { heading: "Internal Signals", list: ["• rst : std_logic (active-high, synced to clk)", "• divided_clk : std_logic (shift enable pulse)", "• counter_wire : unsigned(13 downto 0)", "• *_vector : std_logic_vector(3 downto 0) × 4"] }
+        ]
+      },
+      io_clk: {
+        badge: "REAL-WORLD INPUT", title: "50 MHz System Clock (clk)", meta: "PIN_Y2 · 3.3-V LVTTL",
+        cols: [
+          { heading: "Hardware Interface", text: "On-board 50 MHz oscillator feeding the FPGA clock network. Every sequential process triggers on rising_edge(clk)." },
+          { heading: "Quartus Assignment", list: ["set_location_assignment PIN_Y2 -to clk", "IO_STANDARD \"3.3-V LVTTL\""] },
+          { heading: "Fan-out", list: ["• Reset sync process in Lauflicht", "• clock_divider (clk_in)", "• pattern_generator (clk)", "• double_dabble (clk)", "• 4× segment_display_driver (clk)"] }
+        ]
+      },
+      io_rst: {
+        badge: "REAL-WORLD INPUT", title: "Reset Push Button (rst_button_in)", meta: "PIN_N21 · Active-Low DE2-115 KEY",
+        cols: [
+          { heading: "Hardware Behavior", text: "DE2-115 KEY button reads '0' when pressed and '1' when released. Sampled and inverted by process(clk) into active-high internal signal rst." },
+          { heading: "Quartus Assignment", list: ["set_location_assignment PIN_N21 -to rst_button_in"] },
+          { heading: "Effect on System", list: ["• pattern_gen: bit 25='1', going_right='1', bounce_count=0", "• clock_divider: counter=0, divisor=bit 20, toggle_run='0'", "• segment_display_driver: all segments off (\"1111111\")"] }
+        ]
+      },
+      io_start_stop: {
+        badge: "REAL-WORLD INPUT", title: "Start/Stop & Speed Modifier (start_stop_button_in)", meta: "PIN_R24 · Active-Low DE2-115 KEY",
+        cols: [
+          { heading: "Dual Function", text: "Acts both as a run/pause toggle (on button release) and as a held modifier ('0') so slower_button_in speeds up the clock." },
+          { heading: "Quartus Assignment", list: ["set_location_assignment PIN_R24 -to start_stop_button_in"] },
+          { heading: "Edge Logic", list: ["• start_stop_puls <= in and not last (release)", "• Suppressed if modifier_used = '1'"] }
+        ]
+      },
+      io_slower: {
+        badge: "REAL-WORLD INPUT", title: "Speed Control Key (slower_button_in)", meta: "PIN_M23 · Active-Low DE2-115 KEY",
+        cols: [
+          { heading: "Hardware Behavior", text: "Active-low push button detected on falling edge (press) inside clock_divider. Shifts the 28-bit one-hot divisor register by 1 bit." },
+          { heading: "Quartus Assignment", list: ["set_location_assignment PIN_M23 -to slower_button_in"] },
+          { heading: "Modifier Behavior", list: ["• Normal press: shift divisor left (2× slower, up to bit 27)", "• While start_stop_button_in='0': shift right (2× faster, down to bit 0)"] }
+        ]
+      },
+      io_load: {
+        badge: "REAL-WORLD INPUT", title: "Load Pattern Key (load_pattern_button_in)", meta: "PIN_M21 · Active-Low DE2-115 KEY",
+        cols: [
+          { heading: "Hardware Behavior", text: "Active-low push button routed to pattern_generator. Falling-edge detector triggers a 1-cycle load of pattern_buttons_in." },
+          { heading: "Quartus Assignment", list: ["set_location_assignment PIN_M21 -to load_pattern_button_in"] },
+          { heading: "Load Mapping", list: ["• shift_register(25 downto 18) <= (others => '0')", "• shift_register(17 downto 0) <= pattern_buttons_in"] }
+        ]
+      },
+      io_pattern_switches: {
+        badge: "REAL-WORLD INPUT", title: "18-bit Pattern Vector (pattern_buttons_in[17:0])", meta: "PIN_AB28 .. PIN_Y23 · 18 Inputs",
+        cols: [
+          { heading: "Hardware Interface", text: "18 input switches/buttons defining a custom initial LED pattern, zero-extended to 26 bits on load." },
+          { heading: "Pin Mapping (LSB → MSB)", list: ["[0] AB28, [1] AC28, [2] AC27, [3] AD27, [4] AB27, [5] AC26", "[6] AD26, [7] AB26, [8] AC25, [9] AB25, [10] AC24, [11] AB24", "[12] AB23, [13] AA24, [14] AA23, [15] AA22, [16] Y24, [17] Y23"] },
+          { heading: "Target Port", list: ["Connected to pattern_generator.buttons(17 downto 0)"] }
+        ]
+      },
+      rst_sync: {
+        badge: "TOP-LEVEL PROCESS", title: "Reset Synchronizer & Inverter", meta: "Lauflicht.vhd lines 72–81 · process(clk)",
+        cols: [
+          { heading: "Purpose", text: "Converts active-low rst_button_in into synchronous active-high internal rst." },
+          { heading: "Logic", list: ["if rising_edge(clk) then", "  if rst_button_in = '0' then rst <= '1';", "  else rst <= '0'; end if;", "end if;"] },
+          { heading: "Driven Entities", list: ["• clock_divider.rst_in", "• pattern_generator.rst", "• double_dabble.rst", "• 4× segment_display_driver.rst"] }
+        ]
+      },
+      clock_divider: {
+        badge: "VHDL ENTITY INSTANCE", title: "clock_divider (clock_divider.vhd)", meta: "Generic: N := 27 · Instance: clock_divider",
+        cols: [
+          { heading: "Function", text: "Divides 50 MHz clk_in into a 1-clock-cycle enable pulse (clk_out => divided_clk) gated by toggle_run." },
+          { heading: "Ports Mapped", list: ["• clk_in <= clk, rst_in <= rst", "• start_stop_button_in, slower_button_in", "• clk_out => divided_clk"] },
+          { heading: "Divisor & Output", list: ["• Reset divisor: bit 20 = '1'", "• Output: (current_state and not last_state) and toggle_run"] }
+        ]
+      },
+      pattern_gen: {
+        badge: "VHDL ENTITY INSTANCE", title: "pattern_generator : pattern_gen (pattern_gen.vhd)", meta: "Generic: N_LED := 25 · 26 LEDs",
+        cols: [
+          { heading: "Function", text: "Maintains 26-bit shift_register and going_right direction. Shifts on shift_clk = '1', bounces at bit 0 and bit 25, and counts bounces." },
+          { heading: "Ports Mapped", list: ["• clk <= clk, rst <= rst, shift_clk <= divided_clk", "• buttons <= pattern_buttons_in, load_pattern_button_in", "• leds => LEDS_out(25 downto 0)", "• bounce_count_out => counter_wire(13 downto 0)"] },
+          { heading: "Reset & Bounce Rules", list: ["• Reset: bit 25 = '1', going_right = '1', count = 0", "• Edge bounce flips direction & increments bounce_count"] }
+        ]
+      },
+      double_dabble: {
+        badge: "VHDL ENTITY INSTANCE", title: "double_dabble (double_dabble.vhd)", meta: "14-bit Binary → 4× 4-bit BCD",
+        cols: [
+          { heading: "Algorithm", text: "14-cycle iterative Shift-and-Add-3 converter using a 30-bit register (16-bit BCD + 14-bit binary)." },
+          { heading: "Timing", list: ["• Latches buffered_out when counter > 13", "• Reloads decimal <= counter_wire"] },
+          { heading: "BCD Outputs", list: ["• BCD_ones => ones_vector [17:14]", "• BCD_tens => tens_vector [21:18]", "• BCD_hundreds => hundreds_vector [25:22]", "• BCD_thousands => thousands_vector [29:26]"] }
+        ]
+      },
+      seg_thousands: { badge: "VHDL ENTITY INSTANCE", title: "thousands_led_driver : segment_display_driver", meta: "thousands_vector → seven_segments_out(27 downto 21)", cols: [{ heading: "Function", text: "Active-low 7-segment decoder for the thousands digit." }, { heading: "Ports", list: ["clk, rst, num_in <= thousands_vector", "segments_out => seven_segments_out(27 downto 21)"] }, { heading: "Reset", list: ["segments_internal <= \"1111111\""] }] },
+      seg_hundreds: { badge: "VHDL ENTITY INSTANCE", title: "hundreds_led_driver : segment_display_driver", meta: "hundreds_vector → seven_segments_out(20 downto 14)", cols: [{ heading: "Function", text: "Active-low 7-segment decoder for the hundreds digit." }, { heading: "Ports", list: ["clk, rst, num_in <= hundreds_vector", "segments_out => seven_segments_out(20 downto 14)"] }, { heading: "Reset", list: ["segments_internal <= \"1111111\""] }] },
+      seg_tens: { badge: "VHDL ENTITY INSTANCE", title: "tens_led_driver : segment_display_driver", meta: "tens_vector → seven_segments_out(13 downto 7)", cols: [{ heading: "Function", text: "Active-low 7-segment decoder for the tens digit." }, { heading: "Ports", list: ["clk, rst, num_in <= tens_vector", "segments_out => seven_segments_out(13 downto 7)"] }, { heading: "Reset", list: ["segments_internal <= \"1111111\""] }] },
+      seg_ones: { badge: "VHDL ENTITY INSTANCE", title: "ones_led_driver : segment_display_driver", meta: "ones_vector → seven_segments_out(6 downto 0)", cols: [{ heading: "Function", text: "Active-low 7-segment decoder for the ones digit." }, { heading: "Ports", list: ["clk, rst, num_in <= ones_vector", "segments_out => seven_segments_out(6 downto 0)"] }, { heading: "Reset", list: ["segments_internal <= \"1111111\""] }] },
+      io_seven_seg: {
+        badge: "REAL-WORLD OUTPUT", title: "Four 7-Segment Displays (seven_segments_out[27:0])", meta: "28 FPGA Pins · Active-Low Segments",
+        cols: [
+          { heading: "Hardware Interface", text: "Displays decimal bounce count (0000–9999) via double_dabble and four segment_display_driver instances." },
+          { heading: "Pin Ranges (LSB → MSB)", list: ["• Ones [6:0]: G18, F22, E17, L26, L25, J22, H22", "• Tens [13:7]: M24, Y22, W21, W22, W25, U23, U24", "• Hundreds [20:14]: AA25, AA26, Y25, W26, Y26, W27, W28", "• Thousands [27:21]: V21, U21, AB20, AA21, AD24, AF23, Y19"] },
+          { heading: "Note", text: "counter_wire is 14 bits (0..16383); 4 BCD digits represent 0..9999." }
+        ]
+      },
+      io_leds: {
+        badge: "REAL-WORLD OUTPUT", title: "26-bit Board LED Array (LEDS_out[25:0])", meta: "PIN_H15 .. PIN_E21 · 26 Outputs",
+        cols: [
+          { heading: "Hardware Interface", text: "Displays the live bouncing light pattern from pattern_generator.shift_register(25 downto 0)." },
+          { heading: "Pin Mapping ([0] → [25])", list: ["[0..8] H15, G16, G15, F15, H17, J16, H16, J15, G17", "[9..17] J17, H19, J19, E18, F18, F21, E19, F19, G19", "[18..25] G21, G22, G20, H21, E24, E25, E22, E21"] },
+          { heading: "Pattern Width", text: "Custom loaded patterns populate [17:0]; [25:18] are cleared to '0'." }
+        ]
+      },
+      wire_divided_clk: {
+        badge: "INTERNAL SIGNAL", title: "divided_clk (std_logic)", meta: "clock_divider.clk_out → pattern_generator.shift_clk",
+        cols: [
+          { heading: "Signal Type", text: "1-clock-cycle wide synchronous enable pulse at 50 MHz when divided clock rises and toggle_run = '1'." },
+          { heading: "Design Pattern", text: "Keeps pattern_generator on the global 50 MHz clk domain while shifting only on shift_clk = '1'." },
+          { heading: "Reset Rate", text: "Divisor bit 20 is '1' on reset." }
+        ]
+      },
+      wire_counter: {
+        badge: "INTERNAL BUS", title: "counter_wire (unsigned 13 downto 0)", meta: "pattern_generator.bounce_count_out → double_dabble.decimal",
+        cols: [
+          { heading: "Signal Width", text: "14-bit unsigned bus carrying edge-bounce count to double_dabble." },
+          { heading: "Increment Condition", text: "Increments by 1 at bit 0 (moving right) or bit 25 (moving left)." },
+          { heading: "Reset", text: "Cleared to 0 when rst = '1'." }
+        ]
+      }
+    };
+
+    const nodeGroups = Array.from(document.querySelectorAll('.node-group'));
+    const wireGroups = Array.from(document.querySelectorAll('.wire-group'));
+    const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+    const bwBtn = document.getElementById('bw-toggle-btn');
+
+    function renderInspector(id) {
+      const info = DETAILS[id] || DETAILS.lauflicht;
+      document.getElementById('insp-badge').textContent = info.badge;
+      document.getElementById('insp-title').textContent = info.title;
+      document.getElementById('insp-meta').textContent = info.meta;
+      document.getElementById('insp-body').innerHTML = info.cols.map(col => {
+        const content = col.list
+          ? `<ul>${col.list.map(i => `<li>${i}</li>`).join('')}</ul>`
+          : `<p>${col.text}</p>`;
+        return `<div><h3>${col.heading}</h3>${content}</div>`;
+      }).join('');
+    }
+
+    function applyFilter(domain) {
+      filterBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.filter === domain));
+      [...nodeGroups, ...wireGroups].forEach(el => {
+        const box = el.querySelector('.node-box');
+        if (box) box.classList.remove('selected-ring');
+        if (domain === 'all') {
+          el.classList.remove('dimmed');
+        } else {
+          const domains = (el.dataset.domains || '').split(' ');
+          el.classList.toggle('dimmed', !domains.includes(domain));
+        }
+      });
+    }
+
+    function selectItem(id, el) {
+      [...nodeGroups, ...wireGroups].forEach(g => {
+        const box = g.querySelector('.node-box');
+        if (box) box.classList.remove('selected-ring');
+        g.classList.remove('dimmed');
+      });
+      const box = el.querySelector('.node-box');
+      if (box) box.classList.add('selected-ring');
+      renderInspector(id);
+    }
+
+    nodeGroups.forEach(g => g.addEventListener('click', e => { e.stopPropagation(); selectItem(g.dataset.id, g); }));
+    wireGroups.forEach(g => g.addEventListener('click', e => { e.stopPropagation(); selectItem(DETAILS[g.dataset.id] ? g.dataset.id : 'lauflicht', g); }));
+    filterBtns.forEach(btn => btn.addEventListener('click', () => applyFilter(btn.dataset.filter)));
+
+    document.getElementById('reset-view-btn').addEventListener('click', () => {
+      applyFilter('all');
+      renderInspector('lauflicht');
+    });
+
+    bwBtn.addEventListener('click', () => {
+      const isBw = document.body.classList.toggle('bw-mode');
+      bwBtn.classList.toggle('active', isBw);
+    });
+
+    document.getElementById('download-svg-btn').addEventListener('click', () => {
+      const svg = document.getElementById('arch-svg');
+      const clone = svg.cloneNode(true);
+      const cs = getComputedStyle(document.body);
+      const vars = ['--bg', '--card', '--card-muted', '--border', '--fg', '--muted', '--c-clock', '--c-pattern', '--c-control', '--c-bcd', '--c-reset'];
+      let html = clone.outerHTML;
+      vars.forEach(v => {
+        const val = cs.getPropertyValue(v).trim() || '#000000';
+        html = html.split(`var(${v})`).join(val);
+      });
+      const bg = cs.getPropertyValue('--card').trim() || '#ffffff';
+      html = html.replace('<svg ', `<svg style="background:${bg};font-family:system-ui,-apple-system,sans-serif" `);
+      const blob = new Blob([html], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = document.body.classList.contains('bw-mode') ? 'lauflicht_architecture_bw.svg' : 'lauflicht_architecture.svg';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderInspector('lauflicht');
+  </script>
+</body>
+</html>

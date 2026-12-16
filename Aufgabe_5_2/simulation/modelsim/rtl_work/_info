@@ -1,0 +1,76 @@
+m255
+K3
+13
+cModel Technology
+Z0 dC:\Users\lions\FPGA_Praktikum\Aufgabe_5_2\simulation\modelsim
+Efaltungscodierer_tb
+Z1 w1793194926
+Z2 DPx3 std 6 textio 0 22 5>J:;AW>W0[[dW0I6EN1Q0
+Z3 DPx4 ieee 14 std_logic_1164 0 22 5=aWaoGZSMWIcH0i^f`XF1
+Z4 dC:\Users\lions\FPGA_Praktikum\Aufgabe_5_2\simulation\modelsim
+Z5 8C:/Users/lions/FPGA_Praktikum/Aufgabe_5_2/faltungscodierer_tb.vhd
+Z6 FC:/Users/lions/FPGA_Praktikum/Aufgabe_5_2/faltungscodierer_tb.vhd
+l0
+L4
+V4LS:EBNBfQ8Oh8`2kCX>n1
+!s100 4bWzUol0_EacY]36JXC4Y3
+Z7 OV;C;10.1d;51
+33
+!i10b 1
+Z8 !s108 1793195928.357000
+Z9 !s90 -reportprogress|300|-2008|-work|work|C:/Users/lions/FPGA_Praktikum/Aufgabe_5_2/faltungscodierer_tb.vhd|
+Z10 !s107 C:/Users/lions/FPGA_Praktikum/Aufgabe_5_2/faltungscodierer_tb.vhd|
+Z11 o-2008 -work work -O0
+Z12 tExplicit 1
+Asimulation
+Z13 DEx4 work 21 faltungscodierer_vhdl 0 22 o:Mj@k8G;b7`>ZS0Il2=Z0
+R2
+R3
+DEx4 work 19 faltungscodierer_tb 0 22 4LS:EBNBfQ8Oh8`2kCX>n1
+l14
+L8
+V75_j_Ln9J:boi][fo<eE43
+!s100 n6oKDFN5b`XdLAJKmjFzj3
+R7
+33
+!i10b 1
+R8
+R9
+R10
+R11
+R12
+Efaltungscodierer_vhdl
+Z14 w1793195914
+R2
+R3
+R4
+Z15 8C:/Users/lions/FPGA_Praktikum/Aufgabe_5_2/faltungscodierer_vhdl.vhd
+Z16 FC:/Users/lions/FPGA_Praktikum/Aufgabe_5_2/faltungscodierer_vhdl.vhd
+l0
+L4
+Vo:Mj@k8G;b7`>ZS0Il2=Z0
+R7
+33
+Z17 !s108 1793195928.117000
+Z18 !s90 -reportprogress|300|-2008|-work|work|C:/Users/lions/FPGA_Praktikum/Aufgabe_5_2/faltungscodierer_vhdl.vhd|
+Z19 !s107 C:/Users/lions/FPGA_Praktikum/Aufgabe_5_2/faltungscodierer_vhdl.vhd|
+R11
+R12
+!s100 nfn3dbEW8LDKFjHUXicVz2
+!i10b 1
+Aimpl
+R2
+R3
+R13
+l25
+L15
+VFRAJ8d0c[Pd_:MK:D0oE40
+R7
+33
+R17
+R18
+R19
+R11
+R12
+!s100 8Mmklk3C5`__jA2CWl@;00
+!i10b 1

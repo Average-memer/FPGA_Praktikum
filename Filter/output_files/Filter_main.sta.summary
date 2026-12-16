@@ -1,0 +1,77 @@
+------------------------------------------------------------
+TimeQuest Timing Analyzer Summary
+------------------------------------------------------------
+
+Type  : Slow 1200mV 85C Model Setup 'Clockteiler:inst7|tmp'
+Slack : -2.697
+TNS   : -106.095
+
+Type  : Slow 1200mV 85C Model Setup 'clk'
+Slack : -1.476
+TNS   : -7.724
+
+Type  : Slow 1200mV 85C Model Hold 'Clockteiler:inst7|tmp'
+Slack : 0.430
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Hold 'clk'
+Slack : 0.532
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'clk'
+Slack : -3.000
+TNS   : -10.710
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'Clockteiler:inst7|tmp'
+Slack : -1.285
+TNS   : -155.485
+
+Type  : Slow 1200mV 0C Model Setup 'Clockteiler:inst7|tmp'
+Slack : -2.298
+TNS   : -86.087
+
+Type  : Slow 1200mV 0C Model Setup 'clk'
+Slack : -1.242
+TNS   : -6.408
+
+Type  : Slow 1200mV 0C Model Hold 'Clockteiler:inst7|tmp'
+Slack : 0.398
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Hold 'clk'
+Slack : 0.482
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'clk'
+Slack : -3.000
+TNS   : -10.710
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'Clockteiler:inst7|tmp'
+Slack : -1.285
+TNS   : -155.485
+
+Type  : Fast 1200mV 0C Model Setup 'Clockteiler:inst7|tmp'
+Slack : -0.819
+TNS   : -14.639
+
+Type  : Fast 1200mV 0C Model Setup 'clk'
+Slack : -0.177
+TNS   : -0.708
+
+Type  : Fast 1200mV 0C Model Hold 'Clockteiler:inst7|tmp'
+Slack : 0.190
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Hold 'clk'
+Slack : 0.241
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'clk'
+Slack : -3.000
+TNS   : -9.394
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'Clockteiler:inst7|tmp'
+Slack : -1.000
+TNS   : -121.000
+
+------------------------------------------------------------

@@ -1,0 +1,220 @@
+// Copyright (C) 1991-2013 Altera Corporation
+// Your use of Altera Corporation's design tools, logic functions 
+// and other software and tools, and its AMPP partner logic 
+// functions, and any output files from any of the foregoing 
+// (including device programming or simulation files), and any 
+// associated documentation or information are expressly subject 
+// to the terms and conditions of the Altera Program License 
+// Subscription Agreement, Altera MegaCore Function License 
+// Agreement, or other applicable license agreement, including, 
+// without limitation, that your use is for the sole purpose of 
+// programming logic devices manufactured by Altera and sold by 
+// Altera or its authorized distributors.  Please refer to the 
+// applicable agreement for further details.
+
+// VENDOR "Altera"
+// PROGRAM "Quartus II 64-Bit"
+// VERSION "Version 13.1.0 Build 162 10/23/2013 SJ Web Edition"
+
+// DATE "11/02/2026 23:45:55"
+
+// 
+// Device: Altera EP4CE115F29C7 Package FBGA780
+// 
+
+// 
+// This Verilog file should be used for ModelSim-Altera (Verilog) only
+// 
+
+`timescale 1 ps/ 1 ps
+
+module faltungscodierer (
+	y_1,
+	y_0,
+	y,
+	x,
+	reset,
+	clk);
+output 	y_1;
+output 	y_0;
+output 	[1:0] y;
+input 	x;
+input 	reset;
+input 	clk;
+
+wire gnd;
+wire vcc;
+wire unknown;
+
+assign gnd = 1'b0;
+assign vcc = 1'b1;
+assign unknown = 1'bx;
+
+tri1 devclrn;
+tri1 devpor;
+tri1 devoe;
+wire \y_1~output_o ;
+wire \y_0~output_o ;
+wire \y[1]~output_o ;
+wire \y[0]~output_o ;
+wire \clk~input_o ;
+wire \x~input_o ;
+wire \reset~input_o ;
+wire \inst~q ;
+wire \inst1~q ;
+wire \inst6|1~combout ;
+wire \inst4~0_combout ;
+
+
+cycloneive_io_obuf \y_1~output (
+	.i(gnd),
+	.oe(vcc),
+	.seriesterminationcontrol(16'b0000000000000000),
+	.devoe(devoe),
+	.o(\y_1~output_o ),
+	.obar());
+// synopsys translate_off
+defparam \y_1~output .bus_hold = "false";
+defparam \y_1~output .open_drain_output = "false";
+// synopsys translate_on
+
+cycloneive_io_obuf \y_0~output (
+	.i(gnd),
+	.oe(vcc),
+	.seriesterminationcontrol(16'b0000000000000000),
+	.devoe(devoe),
+	.o(\y_0~output_o ),
+	.obar());
+// synopsys translate_off
+defparam \y_0~output .bus_hold = "false";
+defparam \y_0~output .open_drain_output = "false";
+// synopsys translate_on
+
+cycloneive_io_obuf \y[1]~output (
+	.i(\inst6|1~combout ),
+	.oe(vcc),
+	.seriesterminationcontrol(16'b0000000000000000),
+	.devoe(devoe),
+	.o(\y[1]~output_o ),
+	.obar());
+// synopsys translate_off
+defparam \y[1]~output .bus_hold = "false";
+defparam \y[1]~output .open_drain_output = "false";
+// synopsys translate_on
+
+cycloneive_io_obuf \y[0]~output (
+	.i(\inst4~0_combout ),
+	.oe(vcc),
+	.seriesterminationcontrol(16'b0000000000000000),
+	.devoe(devoe),
+	.o(\y[0]~output_o ),
+	.obar());
+// synopsys translate_off
+defparam \y[0]~output .bus_hold = "false";
+defparam \y[0]~output .open_drain_output = "false";
+// synopsys translate_on
+
+cycloneive_io_ibuf \clk~input (
+	.i(clk),
+	.ibar(gnd),
+	.o(\clk~input_o ));
+// synopsys translate_off
+defparam \clk~input .bus_hold = "false";
+defparam \clk~input .simulate_z_as = "z";
+// synopsys translate_on
+
+cycloneive_io_ibuf \x~input (
+	.i(x),
+	.ibar(gnd),
+	.o(\x~input_o ));
+// synopsys translate_off
+defparam \x~input .bus_hold = "false";
+defparam \x~input .simulate_z_as = "z";
+// synopsys translate_on
+
+cycloneive_io_ibuf \reset~input (
+	.i(reset),
+	.ibar(gnd),
+	.o(\reset~input_o ));
+// synopsys translate_off
+defparam \reset~input .bus_hold = "false";
+defparam \reset~input .simulate_z_as = "z";
+// synopsys translate_on
+
+dffeas inst(
+	.clk(\clk~input_o ),
+	.d(\x~input_o ),
+	.asdata(vcc),
+	.clrn(!\reset~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\inst~q ),
+	.prn(vcc));
+// synopsys translate_off
+defparam inst.is_wysiwyg = "true";
+defparam inst.power_up = "low";
+// synopsys translate_on
+
+dffeas inst1(
+	.clk(\clk~input_o ),
+	.d(\inst~q ),
+	.asdata(vcc),
+	.clrn(!\reset~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\inst1~q ),
+	.prn(vcc));
+// synopsys translate_off
+defparam inst1.is_wysiwyg = "true";
+defparam inst1.power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \inst6|1 (
+// Equation(s):
+// \inst6|1~combout  = \inst~q  $ (\x~input_o  $ (\inst1~q ))
+
+	.dataa(\inst~q ),
+	.datab(\x~input_o ),
+	.datac(\inst1~q ),
+	.datad(gnd),
+	.cin(gnd),
+	.combout(\inst6|1~combout ),
+	.cout());
+// synopsys translate_off
+defparam \inst6|1 .lut_mask = 16'h9696;
+defparam \inst6|1 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+cycloneive_lcell_comb \inst4~0 (
+// Equation(s):
+// \inst4~0_combout  = \x~input_o  $ (\inst1~q )
+
+	.dataa(gnd),
+	.datab(gnd),
+	.datac(\x~input_o ),
+	.datad(\inst1~q ),
+	.cin(gnd),
+	.combout(\inst4~0_combout ),
+	.cout());
+// synopsys translate_off
+defparam \inst4~0 .lut_mask = 16'h0FF0;
+defparam \inst4~0 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+assign y_1 = \y_1~output_o ;
+
+assign y_0 = \y_0~output_o ;
+
+assign y[1] = \y[1]~output_o ;
+
+assign y[0] = \y[0]~output_o ;
+
+endmodule

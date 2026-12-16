@@ -1,0 +1,21 @@
+# Backup files
+*.bak
+
+# Quartus II workspace & generated build artifacts
+*.qws
+*_nativelink_simulation.rpt
+db/
+incremental_db/
+output_files/
+*.rpt
+*.summary
+*.smsg
+*.done
+*.pin
+*.sof
+*.pof
+*.jdi
+
+# ModelSim generated simulation outputs (keep custom sim_*.do scripts)
+simulation/modelsim/*
+!simulation/modelsim/sim_*.do

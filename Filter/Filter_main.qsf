@@ -1,0 +1,149 @@
+# -------------------------------------------------------------------------- #
+#
+# Copyright (C) 1991-2013 Altera Corporation
+# Your use of Altera Corporation's design tools, logic functions 
+# and other software and tools, and its AMPP partner logic 
+# functions, and any output files from any of the foregoing 
+# (including device programming or simulation files), and any 
+# associated documentation or information are expressly subject 
+# to the terms and conditions of the Altera Program License 
+# Subscription Agreement, Altera MegaCore Function License 
+# Agreement, or other applicable license agreement, including, 
+# without limitation, that your use is for the sole purpose of 
+# programming logic devices manufactured by Altera and sold by 
+# Altera or its authorized distributors.  Please refer to the 
+# applicable agreement for further details.
+#
+# -------------------------------------------------------------------------- #
+#
+# Quartus II 64-Bit
+# Version 13.1.0 Build 162 10/23/2013 SJ Web Edition
+# Date created = 13:38:36  December 01, 2026
+#
+# -------------------------------------------------------------------------- #
+#
+# Notes:
+#
+# 1) The default values for assignments are stored in the file:
+#		Filter_main_assignment_defaults.qdf
+#    If this file doesn't exist, see file:
+#		assignment_defaults.qdf
+#
+# 2) Altera recommends that you do not modify this file. This
+#    file is updated automatically by the Quartus II software
+#    and any changes you make may be lost or overwritten.
+#
+# -------------------------------------------------------------------------- #
+
+
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE115F29C7
+set_global_assignment -name TOP_LEVEL_ENTITY All_filter
+set_global_assignment -name ORIGINAL_QUARTUS_VERSION 13.1
+set_global_assignment -name PROJECT_CREATION_TIME_DATE "13:38:36  DECEMBER 01, 2026"
+set_global_assignment -name LAST_QUARTUS_VERSION 13.1
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name MIN_CORE_JUNCTION_TEMP 0
+set_global_assignment -name MAX_CORE_JUNCTION_TEMP 85
+set_global_assignment -name ERROR_CHECK_FREQUENCY_DIVISOR 1
+set_global_assignment -name EDA_SIMULATION_TOOL "ModelSim-Altera (VHDL)"
+set_global_assignment -name EDA_OUTPUT_DATA_FORMAT VHDL -section_id eda_simulation
+set_global_assignment -name EDA_TEST_BENCH_ENABLE_STATUS TEST_BENCH_MODE -section_id eda_simulation
+set_global_assignment -name EDA_NATIVELINK_SIMULATION_TEST_BENCH all_filter_tb -section_id eda_simulation
+set_global_assignment -name EDA_TEST_BENCH_NAME tiefpass_tb -section_id eda_simulation
+set_global_assignment -name EDA_DESIGN_INSTANCE_NAME tiefpass_tb/dut -section_id tiefpass_tb
+set_global_assignment -name EDA_TEST_BENCH_MODULE_NAME tiefpass_tb -section_id tiefpass_tb
+set_global_assignment -name POWER_PRESET_COOLING_SOLUTION "23 MM HEAT SINK WITH 200 LFPM AIRFLOW"
+set_global_assignment -name POWER_BOARD_THERMAL_MODEL "NONE (CONSERVATIVE)"
+set_global_assignment -name EDA_TEST_BENCH_NAME hochpass_tb -section_id eda_simulation
+set_global_assignment -name EDA_DESIGN_INSTANCE_NAME hochpass_tb/dut -section_id hochpass_tb
+set_global_assignment -name EDA_TEST_BENCH_MODULE_NAME hochpass_tb -section_id hochpass_tb
+set_global_assignment -name EDA_TEST_BENCH_NAME bandpass_tb -section_id eda_simulation
+set_global_assignment -name EDA_DESIGN_INSTANCE_NAME bandpass_tb/dut -section_id bandpass_tb
+set_global_assignment -name EDA_TEST_BENCH_MODULE_NAME bandpass_tb -section_id bandpass_tb
+set_global_assignment -name VHDL_FILE Bandsperre_tb.vhd
+set_global_assignment -name VHDL_FILE Bandpass_tb.vhd
+set_global_assignment -name VHDL_FILE Tiefpass_tb.vhd
+set_global_assignment -name SOURCE_FILE lpm_mult0.cmp
+set_global_assignment -name SOURCE_FILE lpm_constant0.cmp
+set_global_assignment -name SOURCE_FILE lpm_add_sub0.cmp
+set_global_assignment -name VHDL_FILE Filter_main.vhd
+set_global_assignment -name BDF_FILE Tiefpass.bdf
+set_global_assignment -name QIP_FILE lpm_add_sub0.qip
+set_global_assignment -name QIP_FILE lpm_mult0.qip
+set_global_assignment -name QIP_FILE lpm_constant0.qip
+set_global_assignment -name QIP_FILE lpm_mult1.qip
+set_global_assignment -name QIP_FILE lpm_divide1.qip
+set_global_assignment -name QIP_FILE lpm_constant1.qip
+set_global_assignment -name QIP_FILE lpm_constant2.qip
+set_global_assignment -name BDF_FILE Hochpass.bdf
+set_global_assignment -name QIP_FILE lpm_constant3.qip
+set_global_assignment -name QIP_FILE subtrahierer.qip
+set_global_assignment -name QIP_FILE constant_zero.qip
+set_global_assignment -name VHDL_FILE Bandpass.vhd
+set_global_assignment -name VHDL_FILE Bandsperre.vhd
+set_global_assignment -name EDA_TEST_BENCH_NAME bandsperre_tb -section_id eda_simulation
+set_global_assignment -name EDA_DESIGN_INSTANCE_NAME bandsperre_tb/dut -section_id bandsperre_tb
+set_global_assignment -name EDA_TEST_BENCH_MODULE_NAME bandsperre_tb -section_id bandsperre_tb
+set_global_assignment -name BDF_FILE All_filter.bdf
+set_global_assignment -name VHDL_FILE multiplex4to1.vhd
+set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
+set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
+set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+set_global_assignment -name EDA_TEST_BENCH_FILE Tiefpass_tb.vhd -section_id tiefpass_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE Hochpass_tb.vhd -section_id hochpass_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE Bandpass_tb.vhd -section_id bandpass_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE Bandsperre_tb.vhd -section_id bandsperre_tb
+set_global_assignment -name EDA_TEST_BENCH_NAME all_filter_tb -section_id eda_simulation
+set_global_assignment -name EDA_DESIGN_INSTANCE_NAME all_filter_tb/dut -section_id all_filter_tb
+set_global_assignment -name EDA_TEST_BENCH_MODULE_NAME all_filter_tb -section_id all_filter_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE All_filter_tb.vhd -section_id all_filter_tb
+set_global_assignment -name STRATIX_DEVICE_IO_STANDARD "2.5 V"
+set_location_assignment PIN_AE26 -to ADC_in[13]
+set_location_assignment PIN_AE27 -to ADC_in[12]
+set_location_assignment PIN_D27 -to ADC_in[11]
+set_location_assignment PIN_D28 -to ADC_in[10]
+set_location_assignment PIN_E27 -to ADC_in[9]
+set_location_assignment PIN_E28 -to ADC_in[8]
+set_location_assignment PIN_F27 -to ADC_in[7]
+set_location_assignment PIN_F28 -to ADC_in[6]
+set_location_assignment PIN_G27 -to ADC_in[5]
+set_location_assignment PIN_G28 -to ADC_in[4]
+set_location_assignment PIN_K27 -to ADC_in[3]
+set_location_assignment PIN_K28 -to ADC_in[2]
+set_location_assignment PIN_M27 -to ADC_in[1]
+set_location_assignment PIN_M28 -to ADC_in[0]
+set_location_assignment PIN_Y2 -to clk
+set_location_assignment PIN_J23 -to y[13]
+set_location_assignment PIN_J24 -to y[12]
+set_location_assignment PIN_P27 -to y[11]
+set_location_assignment PIN_P28 -to y[10]
+set_location_assignment PIN_J25 -to y[9]
+set_location_assignment PIN_J26 -to y[8]
+set_location_assignment PIN_L27 -to y[7]
+set_location_assignment PIN_L28 -to y[6]
+set_location_assignment PIN_V25 -to y[5]
+set_location_assignment PIN_V26 -to y[4]
+set_location_assignment PIN_R27 -to y[3]
+set_location_assignment PIN_R28 -to y[2]
+set_location_assignment PIN_U27 -to y[1]
+set_location_assignment PIN_U28 -to y[0]
+set_location_assignment PIN_AC28 -to sel[1]
+set_location_assignment PIN_AB28 -to sel[0]
+set_location_assignment PIN_G19 -to LED[0]
+set_location_assignment PIN_F19 -to LED[1]
+set_location_assignment PIN_M23 -to rst
+set_global_assignment -name ENABLE_CONFIGURATION_PINS OFF
+set_global_assignment -name ENABLE_NCE_PIN OFF
+set_global_assignment -name ENABLE_BOOT_SEL_PIN OFF
+set_global_assignment -name USE_CONFIGURATION_DEVICE OFF
+set_global_assignment -name CRC_ERROR_OPEN_DRAIN OFF
+set_global_assignment -name CYCLONEII_RESERVE_NCEO_AFTER_CONFIGURATION "USE AS REGULAR IO"
+set_global_assignment -name OUTPUT_IO_TIMING_NEAR_END_VMEAS "HALF VCCIO" -rise
+set_global_assignment -name OUTPUT_IO_TIMING_NEAR_END_VMEAS "HALF VCCIO" -fall
+set_global_assignment -name OUTPUT_IO_TIMING_FAR_END_VMEAS "HALF SIGNAL SWING" -rise
+set_global_assignment -name OUTPUT_IO_TIMING_FAR_END_VMEAS "HALF SIGNAL SWING" -fall
+set_global_assignment -name VHDL_FILE Clockteiler.vhd
+set_location_assignment PIN_G23 -to ADC_Clock
+set_location_assignment PIN_K22 -to ADC_enable
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

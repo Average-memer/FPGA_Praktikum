@@ -1,0 +1,81 @@
+m255
+K3
+13
+cModel Technology
+Z0 dC:\Users\lions\FPGA_Praktikum\Aufgabe_5_4\simulation\qsim
+vvergleich
+Z1 I2[omzUa@<T?i5n5`n`09k1
+Z2 VW;B_^P_JjZNkeoV@E`F0:0
+Z3 dC:\Users\lions\FPGA_Praktikum\Aufgabe_5_4\simulation\qsim
+Z4 w1793711484
+Z5 8vergleich.vo
+Z6 Fvergleich.vo
+L0 31
+Z7 OV;L;10.1d;51
+r1
+31
+Z8 !s90 -work|work|vergleich.vo|
+Z9 o-work work -O0
+!i10b 1
+Z10 !s100 F483QioS_Uc=E3d556mKi2
+!s85 0
+Z11 !s108 1793711486.597000
+Z12 !s107 vergleich.vo|
+!s101 -O0
+vvergleich_vlg_check_tst
+!i10b 1
+Z13 !s100 l9Ul26BmbIdHBoEa3GN`N0
+Z14 I0iX>k>kU5kd1E_lnEfag^3
+Z15 V^_^S80?OQ?RBO?]BKE5<X1
+R3
+Z16 w1793711480
+Z17 8stimulus.vwf.vt
+Z18 Fstimulus.vwf.vt
+L0 61
+R7
+r1
+!s85 0
+31
+Z19 !s108 1793711486.786000
+Z20 !s107 stimulus.vwf.vt|
+Z21 !s90 -work|work|stimulus.vwf.vt|
+!s101 -O0
+R9
+vvergleich_vlg_sample_tst
+!i10b 1
+Z22 !s100 aR>2_1QI9iEdVkYmF1caK2
+Z23 IeT2N=1FCN0J9D8jSiOl9D3
+Z24 V=nKnF5K[OQ^YHOEdIGdXd1
+R3
+R16
+R17
+R18
+L0 29
+R7
+r1
+!s85 0
+31
+R19
+R20
+R21
+!s101 -O0
+R9
+vvergleich_vlg_vec_tst
+!i10b 1
+Z25 !s100 Vk?`:632U=nAP2EaKWH=L2
+Z26 IUbNHM@P_8FmG>M7YM8<bb2
+Z27 VFX:df>^?SaD?Ji:IZ_a_A1
+R3
+R16
+R17
+R18
+Z28 L0 261
+R7
+r1
+!s85 0
+31
+R19
+R20
+R21
+!s101 -O0
+R9

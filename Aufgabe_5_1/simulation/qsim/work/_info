@@ -1,0 +1,81 @@
+m255
+K3
+13
+cModel Technology
+Z0 dC:\Users\lions\FPGA_Praktikum\simulation\qsim
+vfaltungscodierer
+Z1 !s100 U0RG]?183N<CZE;>RQ<M92
+Z2 IJAz_;cl]W3PXZ_QZ3Kmn[3
+Z3 VA8WDozVgGlgQkDL4K:gBU2
+Z4 dC:\Users\lions\FPGA_Praktikum\Aufgabe_5_1\simulation\qsim
+Z5 w1793659555
+Z6 8faltungscodierer.vo
+Z7 Ffaltungscodierer.vo
+L0 31
+Z8 OV;L;10.1d;51
+r1
+31
+Z9 !s90 -work|work|faltungscodierer.vo|
+Z10 o-work work -O0
+!i10b 1
+!s85 0
+Z11 !s108 1793659555.852000
+Z12 !s107 faltungscodierer.vo|
+!s101 -O0
+vfaltungscodierer_vlg_check_tst
+!i10b 1
+Z13 !s100 YO8402[?1TXK0SRN_nf3Z0
+Z14 IMPh0X[O]Q_3`Z3nOAnmnT1
+Z15 V[4=mGz6fbj]8mKl>Y3h>b3
+R4
+Z16 w1793659553
+Z17 8stimulus.vwf.vt
+Z18 Fstimulus.vwf.vt
+L0 61
+R8
+r1
+!s85 0
+31
+Z19 !s108 1793659555.915000
+Z20 !s107 stimulus.vwf.vt|
+Z21 !s90 -work|work|stimulus.vwf.vt|
+!s101 -O0
+R10
+vfaltungscodierer_vlg_sample_tst
+!i10b 1
+Z22 !s100 e^1cMH=337GL`MoEeB`7M3
+Z23 I^lBBQV>Q66Tf6lhciL^lk1
+Z24 VQFM0mY9O>GADBkfi0_Chl3
+R4
+R16
+R17
+R18
+L0 29
+R8
+r1
+!s85 0
+31
+R19
+R20
+R21
+!s101 -O0
+R10
+vfaltungscodierer_vlg_vec_tst
+!i10b 1
+!s100 `fb?9WKAV4kZJ<R5`n^h?2
+IJXYCez1DL]FZWhU:_P6e=0
+Z25 VkGNbec8;VQX:]3fH>nOo33
+R4
+R16
+R17
+R18
+Z26 L0 227
+R8
+r1
+!s85 0
+31
+R19
+R20
+R21
+!s101 -O0
+R10
